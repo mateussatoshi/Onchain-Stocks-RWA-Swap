@@ -1,0 +1,16 @@
+{
+  "name": "onshare-evm-local-tests",
+  "private": true,
+  "description": "Testes do swap EVM contra o bytecode oficial da Uniswap numa EVM em memória. Uso: cd tests/evm-local && npm install && npm test",
+  "scripts": { "test": "node test_evm_local.js && node test_glue_local.js && node test_glue_robinhood.js" },
+  "dependencies": {
+    "ganache": "^7.9.2",
+    "web3": "^4",
+    "jsdom": "^26 || ^31",
+    "@uniswap/v3-core": "1.0.1",
+    "@uniswap/v3-periphery": "1.4.4",
+    "@uniswap/swap-router-contracts": "1.3.1",
+    "@uniswap/v2-core": "1.0.1",
+    "@uniswap/v2-periphery": "1.1.0-beta.0"
+  }
+}

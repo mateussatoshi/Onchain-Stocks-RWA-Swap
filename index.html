@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0a0a">
+<script src="js/core/boot.js"></script>
+
+<title>Onshare | Tokenized Stocks Side by Side</title>
+<meta name="description" content="Compare tokenized stocks across issuers and networks: price, premium vs. Wall Street, liquidity, and token rights. Swap with the best available route.">
+<meta name="keywords" content="tokenized stocks, RWA, Robinhood Chain, Uniswap V4, PancakeSwap, Jupiter, swap, aggregator, comparison">
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Onshare | Tokenized Stocks Side by Side">
+<meta property="og:description" content="Compare tokenized stocks across issuers and networks: price, premium vs. Wall Street, liquidity, and token rights. Swap with the best available route.">
+<meta property="og:type" content="website">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Onshare | Tokenized Stocks Side by Side">
+<meta name="twitter:description" content="Compare tokenized stocks across issuers and networks: price, premium vs. Wall Street, liquidity, and token rights. Swap with the best available route.">
+<!-- ===== SCRIPTS OBRIGATÓRIOS (a ordem importa) =====
+     1) shim de `process` p/ o bundle.js do WalletConnect (type="module")
+     2) jQuery   3) Web3 4.0.1   4) js/wallet.js (módulo: carteira injetada + WalletConnect)
+     Obs.: scripts type="module" são adiados e rodam depois do HTML e dos scripts
+     clássicos — por isso o script principal desta página espera o evento
+     "arcwallet:ready" (disparado no fim de js/wallet.js) antes de usar a carteira. -->
+
+<script src="js/core/polyfill.js" type="module"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="js/vendor/web3.min.js"></script><!-- WEB3_INLINE_PLACEHOLDER: na versão final o web3.min.js fica embutido aqui; NÃO remova esta linha -->
+<script src="js/vendor/web3-fallback.js"></script>
+<script src="js/core/dev-config.js"></script>
+<script src="js/data/tokens3.js"></script>
+<script src="js/core/sol-config.js"></script>
+<script src="js/solana/solana-verify.js"></script><!-- verificação on-chain + liquidez -->
+<script src="js/solana/solana.js"></script><!-- núcleo Solana (sem UI) -->
+<script type="module" src="js/wallet/wallet.js"></script>
+<link rel="stylesheet" href="css/style.css">
+
+
+
+
+</head>
+<body>
+<div id="preloader" aria-hidden="true">
+  <aside class="pl-sidebar">
+    <div class="pl-brand">
+      <div class="pl-avatar pl-shimmer"></div>
+      <div class="pl-brand-text">
+        <div class="pl-line w-60 pl-shimmer"></div>
+        <div class="pl-line w-40 pl-shimmer"></div>
+      </div>
+    </div>
+    <div class="pl-nav-group">
+      <div class="pl-nav-item pl-shimmer"></div>
+      <div class="pl-nav-item pl-shimmer"></div>
+      <div class="pl-nav-item pl-shimmer"></div>
+      <div class="pl-nav-item pl-shimmer"></div>
+      <div class="pl-nav-item pl-shimmer"></div>
+    </div>
+  </aside>
+  <main class="pl-main">
+    <div class="pl-topbar pl-shimmer"></div>
+    <div class="pl-cards-row">
+      <div class="pl-card pl-shimmer"></div>
+      <div class="pl-card pl-shimmer"></div>
+      <div class="pl-card pl-shimmer"></div>
+    </div>
+    <div class="pl-big-panel pl-shimmer"></div>
+    <div class="pl-grid-row">
+      <div class="pl-grid-item pl-shimmer"></div>
+      <div class="pl-grid-item pl-shimmer"></div>
+      <div class="pl-grid-item pl-shimmer"></div>
+    </div>
+  </main>
+</div>
+<script src="js/core/preloader.js"></script>
+<div class="field"></div>
+
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+       <img src="img/logo.png" alt="" />
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Onshare</span>
+        <span class="brand-sub">Onchain Stocks, RWA & Swap</span>
+      </div>
+    </div>
+
+    <div class="lang-switch lang-switch-m">
+      <span class="lang-flag" aria-hidden="true"></span>
+      <select id="langSelectM" class="lang-select" aria-label="Language" title="Language">
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+
+    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" data-i18n-aria-label="attr.open_menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="ui.assets">Assets</div>
+        <button class="navtab active" data-view="stock">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Stock assets</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="ui.resources">Resources</div>
+       <button class="navtab" data-view="mercado"><i class="fa-solid fa-chart-line"></i><span data-i18n="ui.market">Market</span></button>
+<button class="navtab" data-view="portfolio"><i class="fa-solid fa-layer-group"></i><span data-i18n="ui.portfolio">Portfolio</span></button>
+<button class="navtab" data-view="swapmock" id="swapNavTab" title="Pick a token below to buy or sell" data-i18n-title="attr.pick_a_token_below">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>
+  <span>Swap</span>
+</button>
+      </div>
+    </nav>
+<div class="sidebar-socials" id="sidebarSocials">
+  <a class="sidebar-social-link" id="socialTwitter" href="#" target="_blank" rel="noopener" title="Twitter / X" style="display:none">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.1l-5.6-6.9L4.3 22H1.2l8.2-9.3L.7 2h7.2l5 6.3L18.9 2Zm-1.2 18h1.9L7.4 4H5.4l12.3 16Z"/></svg>
+  </a>
+  <a class="sidebar-social-link" id="socialTelegram" href="#" target="_blank" rel="noopener" title="Telegram" style="display:none">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.3-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 12.5l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.5 3.1c.9-.3 1.7.2 1.4 1.2Z"/></svg>
+  </a>
+</div>
+    <div class="sidebar-wallet">
+      <button class="btn primary full wallet-sol" id="solWalletBtn" type="button">
+        <img src="img/phantom.svg" alt="" width="22" height="22">
+        <span id="solWalletLabel" data-i18n="ui.connect_solana_wallet">Connect Solana Wallet</span>
+      </button>
+      <button class="sol-wc-link" id="solWcBtn" type="button" data-i18n="ui.or_use_walletconnect" hidden>or use External Wallet</button>
+      <button class="btn ghost full" id="walletBtn" type="button" aria-expanded="false" aria-controls="evmOptions" data-i18n="ui.connect_evm_wallet">Connect EVM wallet</button>
+      <div class="evm-options" id="evmOptions" hidden>
+        <button class="btn full" id="metaMaskBtn" type="button">MetaMask</button>
+        <button class="btn full" id="walletConnectBtn" type="button">External Wallet</button>
+      </div>
+    </div>
+    <div class="cg-attrib"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko API</a></div>
+  </aside>
+
+  <div class="main-col">
+
+    <div class="topbar">
+      <div class="searchWrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" placeholder="Search ticker: AAPL, TSLA, NVDA…" / data-i18n-placeholder="attr.search_ticker_aapl_tsla">
+      </div>
+      <div class="topbar-actions">
+        <div class="lang-switch">
+          <svg class="lang-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3C9.5 5.7 8.2 8.7 8.2 12s1.3 6.3 3.8 9"/></svg>
+          <select id="langSelect" class="lang-select" aria-label="Language" title="Language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="es">Español</option>
+          </select>
+          <svg class="lang-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" data-i18n-aria-label="attr.toggle_light_dark_theme" data-i18n-title="attr.toggle_light_dark_theme">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="network-warn" id="networkWarn" style="display:none"></div>
+
+    <div class="shell">
+
+  
+  <section class="view active" id="viewStock">
+    <div class="page-head">
+      <h1>Stock assets</h1>
+      <span class="count-badge" id="stockCountBadge">0 assets</span>
+    </div>
+    <p class="page-sub" data-i18n="ui.tokenized_stock_assets_supported">Tokenized stock assets supported by this platform — name, contract, chain and verification status for each.</p>
+
+    <div class="stock-filters" id="stockFilters" style="display:none"></div>
+
+    
+    <div class="hc" id="hc" aria-roledescription="carousel" aria-label="Highlights" data-i18n-aria-label="attr.highlights">
+      <div class="hc-viewport">
+        <div class="hc-track" id="hcTrack">
+
+          <article class="hc-slide" data-cta="list">
+            <div class="hc-copy">
+              <span class="hc-eyebrow"><i class="fa-solid fa-layer-group"></i> <span data-i18n="ui.curated_portfolios">Curated portfolios</span></span>
+              <h2><span data-i18n="ui.entire_portfolios">Entire portfolios,</span><br><span data-i18n="ui.in_a_single_token">in a single token.</span></h2>
+              <p data-i18n="ui.curated_investment_portfolios_bundled">Curated investment portfolios, bundled into a single token.</p>
+              <button class="hc-btn" type="button"><span data-i18n="ui.learn_more">Learn more</span> <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="hc-tiles">
+              <div class="hc-tile t1"><span class="hc-ico">B</span><b>BLKHIon</b><small><span data-i18n="ui.high_income">High Income</span><br>Powered by BlackRock</small></div>
+              <div class="hc-tile t2"><span class="hc-ico">B</span><b>BLKDIGon</b><small><span data-i18n="ui.diversified">Diversified</span><br>Powered by BlackRock</small></div>
+              <div class="hc-tile t3"><span class="hc-ico">B</span><b>BLKGRWon</b><small><span data-i18n="ui.high_growth">High Growth</span><br>Powered by BlackRock</small></div>
+            </div>
+          </article>
+
+          <article class="hc-slide" data-cta="list">
+            <div class="hc-copy">
+              <span class="hc-eyebrow"><i class="fa-solid fa-bolt"></i> <span data-i18n="ui.always_open_market">Always-open market</span></span>
+              <h2><span data-i18n="ui.us_stocks">US stocks,</span><br><span data-i18n="ui.24_hours_a_day">24 hours a day.</span></h2>
+              <p data-i18n="ui.trade_exposure_to_nvidia">Trade exposure to NVIDIA, Tesla, Apple and more straight in the pool, no broker needed.</p>
+              <button class="hc-btn" type="button"><span data-i18n="ui.view_assets">View assets</span> <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="hc-tiles">
+              <div class="hc-tile t1"><span class="hc-ico"><img src="https://financialmodelingprep.com/image-stock/NVDA.png" alt="" onerror="this.replaceWith(document.createTextNode('N'))"></span><b>NVDAx</b><small>NVIDIA Corp.<br><span data-i18n="ui.tokenized">Tokenized</span></small></div>
+              <div class="hc-tile t2"><span class="hc-ico"><img src="https://financialmodelingprep.com/image-stock/TSLA.png" alt="" onerror="this.replaceWith(document.createTextNode('T'))"></span><b>TSLAx</b><small>Tesla Inc.<br><span data-i18n="ui.tokenized">Tokenized</span></small></div>
+              <div class="hc-tile t3"><span class="hc-ico"><img src="https://financialmodelingprep.com/image-stock/AAPL.png" alt="" onerror="this.replaceWith(document.createTextNode('A'))"></span><b>AAPLx</b><small>Apple Inc.<br><span data-i18n="ui.tokenized">Tokenized</span></small></div>
+            </div>
+          </article>
+
+          <article class="hc-slide" data-cta="mercado">
+            <div class="hc-copy">
+              <span class="hc-eyebrow"><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="ui.comparison">Comparison</span></span>
+              <h2><span data-i18n="ui.same_stock">Same stock,</span><br><span data-i18n="ui.every_version">every version.</span></h2>
+              <p data-i18n="ui.compare_issuers_and_networks">Compare issuers and networks side by side: price, premium and liquidity.</p>
+              <button class="hc-btn" type="button"><span data-i18n="ui.open_market">Open Market</span> <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="hc-tiles">
+              <div class="hc-tile t1"><span class="hc-ico"><i class="fa-solid fa-cube"></i></span><b>xStocks</b><small>Backed<br>Solana · Ethereum</small></div>
+              <div class="hc-tile t2"><span class="hc-ico"><i class="fa-solid fa-globe"></i></span><b>Ondo</b><small>Global Markets<br>Multi-chain</small></div>
+              <div class="hc-tile t3"><span class="hc-ico"><i class="fa-solid fa-feather"></i></span><b>Robinhood</b><small>Robinhood Chain<br>Uniswap V4</small></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+      <button class="hc-nav prev" type="button" aria-label="Previous" data-i18n-aria-label="attr.previous"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="hc-nav next" type="button" aria-label="Next" data-i18n-aria-label="attr.next"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="hc-dots" id="hcDots"></div>
+    </div>
+
+    <div id="stockListArea"></div>
+    <div id="stx" class="pfx"></div>
+  </section>
+
+<section class="view" id="viewMercado">
+  <div class="page-head"><h1 data-i18n="ui.market">Market</h1><span class="count-badge" id="cmpCount">—</span><span class="pfx-badge warn cmp-head-badge"><i class="fa-solid fa-circle-info"></i> <span data-i18n="ui.for_information_only_not_2">For information only. Not an offer or recommendation.</span></span></div>
+  <p class="page-sub" data-i18n="ui.one_stock_every_tokenized">One stock, every tokenized version. Compare issuers and networks side by side, with each token's address.</p>
+  <div class="pfx"><div class="cmp-note"><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="ui.for_information_only_not">For information only. Not an offer or recommendation. Tokens may provide only economic exposure, with no voting rights or ownership of the stock.</span></div></div>
+  <div id="cmpRoot" style="margin-top:18px"></div>
+</section>
+<section class="view" id="viewPortfolio">
+  <div class="page-head"><h1 data-i18n="ui.portfolio">Portfolio</h1></div>
+  <p class="page-sub" data-i18n="ui.positions_saved_only_in">Positions saved only in this browser, with on-chain pricing from the same pools used in Market and Swap.</p>
+  <div id="pfBody"></div>
+</section>
+
+<section class="view" id="viewSwapMock">
+  <div class="yield-hero yield-hero--compact">
+    <div class="page-head"><h1>Swap</h1></div>
+    <p class="page-sub net-rh-only"><span data-i18n="ui.trade_stock_tokens_against">Trade Stock Tokens against</span> <span id="swapQuoteSymbolLabel">ETH</span> <span data-i18n="ui.directly_in_the_real">directly in the real Uniswap V4 pools on Robinhood Chain.</span></p>
+    <div class="sw-badges net-rh-only"><span class="pfx-badge blue"><i class="fa-solid fa-water"></i> Uniswap V4</span><span class="pfx-badge ok"><i class="fa-solid fa-link"></i> Robinhood Chain</span></div>
+    <div class="pfx-kpis sw-kpis net-rh-only">
+      <div class="pfx-card pfx-kpi" style="--a:var(--lime);--d:0"><div class="pfx-kpi-top"><span class="pfx-ico" style="--a:var(--lime)"><i class="fa-solid fa-right-left"></i></span><span class="pfx-badge ok"><i class="fa-solid fa-bolt"></i> <span data-i18n="ui.live">live</span></span></div><div class="pfx-kpi-lbl" data-i18n="ui.quote">Quote</div><div class="pfx-kpi-mid"><span class="pfx-num sw-num" id="swapRateValue">—</span></div><div class="pfx-kpi-ft"><span>Pool</span><b>Uniswap V4</b></div></div>
+      <div class="pfx-card pfx-kpi" style="--a:var(--pink);--d:1"><div class="pfx-kpi-top"><span class="pfx-ico" style="--a:var(--pink)"><i class="fa-solid fa-chart-line"></i></span></div><div class="pfx-kpi-lbl" data-i18n="ui.price_impact">Price impact</div><div class="pfx-kpi-mid"><span class="pfx-num sw-num" id="swapImpactValue">—</span></div><div class="pfx-kpi-ft"><span data-i18n="ui.simulated_before_sending">Simulated before sending</span><b>✓</b></div></div>
+    </div>
+
+    <p class="page-sub net-bnb-only"><span data-i18n="ui.trade_bstocks_against">Trade bStocks against</span> <b>BNB</b> <span data-i18n="ui.or">or</span> <b>USDT</b> <span data-i18n="ui.directly_in_the_real_2">directly in the real PancakeSwap V3 pools on BNB Chain.</span></p>
+    <div class="sw-badges net-bnb-only"><span class="pfx-badge blue"><i class="fa-solid fa-water"></i> PancakeSwap V3</span><span class="pfx-badge ok"><i class="fa-solid fa-link"></i> BNB Chain</span></div>
+    <div class="pfx-kpis sw-kpis net-bnb-only">
+      <div class="pfx-card pfx-kpi" style="--a:var(--lime);--d:0"><div class="pfx-kpi-top"><span class="pfx-ico" style="--a:var(--lime)"><i class="fa-solid fa-right-left"></i></span><span class="pfx-badge ok"><i class="fa-solid fa-bolt"></i> <span data-i18n="ui.live">live</span></span></div><div class="pfx-kpi-lbl" data-i18n="ui.quote">Quote</div><div class="pfx-kpi-mid"><span class="pfx-num sw-num" id="bscRate">—</span></div><div class="pfx-kpi-ft"><span>Pool</span><b>PancakeSwap V3</b></div></div>
+      <div class="pfx-card pfx-kpi" style="--a:var(--pink);--d:1"><div class="pfx-kpi-top"><span class="pfx-ico" style="--a:var(--pink)"><i class="fa-solid fa-chart-line"></i></span></div><div class="pfx-kpi-lbl" data-i18n="ui.price_impact">Price impact</div><div class="pfx-kpi-mid"><span class="pfx-num sw-num" id="bscImpact">—</span></div><div class="pfx-kpi-ft"><span data-i18n="ui.quoted_via_quoterv2">Quoted via QuoterV2</span><b>✓</b></div></div>
+      <div class="pfx-card pfx-kpi" style="--a:var(--warn);--d:2"><div class="pfx-kpi-top"><span class="pfx-ico" style="--a:var(--warn)"><i class="fa-solid fa-gas-pump"></i></span></div><div class="pfx-kpi-lbl" data-i18n="ui.network_fee">Network fee</div><div class="pfx-kpi-mid"><span class="pfx-num sw-num" id="bscGas">—</span></div><div class="pfx-kpi-ft"><span data-i18n="ui.gas_in_bnb">Gas in BNB</span><b>BNB Chain</b></div></div>
+    </div>
+
+    <div id="routeCompare" class="rc-card"></div>
+    <div class="swap-card-wrap">
+      <div class="swap-card" id="swapCardRh">
+        <div class="pfx-head sw-head"><span class="pfx-ico" style="--a:var(--lime)"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><div class="grow"><h3 data-i18n="ui.trade">Trade</h3><p data-i18n="ui.buy_or_sell_stock">Buy or sell Stock Tokens directly in the pool</p></div></div>
+        <div class="sw-body">
+        <div class="swnet"><span>Select network</span><div class="swnet-icons" role="radiogroup" aria-label="Select network" data-i18n-aria-label="attr.select_network"></div></div>
+        <div class="trade-tabs-row">
+          <div class="trade-tabs" id="swapTabs">
+            <button type="button" class="trade-tab active" data-ptab="buy" data-i18n="ui.buy">Buy</button>
+            <button type="button" class="trade-tab" data-ptab="sell" data-i18n="ui.sell">Sell</button>
+          </div>
+          <div class="slippage-trigger">
+            <button type="button" class="slippage-gear-btn" id="swapSlippageBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span class="slippage-current-badge" id="swapSlippageBadge">1%</span>
+            </button>
+            <div class="slippage-panel" id="swapSlippagePanel">
+              <div class="slippage-panel-title" data-i18n="ui.max_slippage">Max slippage</div>
+              <div class="slippage-presets" id="swapSlippagePresets">
+                <button type="button" class="slippage-preset" data-preset="0.5">0.5%</button>
+                <button type="button" class="slippage-preset active" data-preset="1">1%</button>
+                <button type="button" class="slippage-preset" data-preset="3">3%</button>
+              </div>
+              <div class="slippage-custom">
+                <input id="swapSlippageInput" value="1" inputmode="decimal" />
+                <span>%</span>
+              </div>
+              <div class="slippage-close-hint" data-i18n="ui.the_router_rejects_minout">The router rejects minOut = 0, so every swap is simulated first and minOut comes from that result minus this margin.</div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="swap-field" id="swapFieldFrom">
+          <div class="swap-field-top">
+            <label id="swapFromLabel" data-i18n="ui.you_pay">You pay</label>
+            <div class="trade-balance" id="swapFromBalance">Balance: —</div>
+          </div>
+          <div class="swap-field-row">
+            <input placeholder="0" id="swapFromInput" inputmode="decimal" />
+            <button type="button" class="token-pill" id="swapFromTokenBtn">
+              <span class="token-pill-icon" id="swapFromTokenIcon"></span>
+              <span class="token-pill-sym" id="swapFromTokenSym">—</span>
+              <svg class="token-pill-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="swap-arrow-row">
+          <button type="button" class="swap-arrow-btn" id="swapDirectionBtn" title="Switch direction" data-i18n-title="attr.switch_direction">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v12M17 15l4-4M17 15l-4-4"/><path d="M7 21V9M7 9 3 13M7 9l4 4"/></svg>
+          </button>
+        </div>
+
+        
+        <div class="swap-field" id="swapFieldTo">
+          <div class="swap-field-top">
+            <label id="swapToLabel" data-i18n="ui.you_receive">You receive</label>
+            <div class="trade-balance" id="swapToBalance">Balance: —</div>
+          </div>
+          <div class="swap-field-row">
+            <input placeholder="0" id="swapToInput" readonly />
+            <button type="button" class="token-pill" id="swapToTokenBtn">
+              <span class="token-pill-icon" id="swapToTokenIcon"></span>
+              <span class="token-pill-sym" id="swapToTokenSym">—</span>
+              <svg class="token-pill-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn primary full" id="swapSubmitBtn">Swap</button>
+        <div class="status" id="swapStatus"></div>
+        <div class="mock-overlay-note" id="swapNote" data-i18n="ui.real_on_chain_swap">Quote only on Robinhood Chain (Uniswap V4 pools). Swaps execute on Solana (Jupiter), BNB Chain (PancakeSwap), Ethereum and Base (Uniswap) through the official routers.</div></div>
+      </div>
+      <div class="swap-card" id="bscSwapCard">
+        <div class="pfx-head sw-head"><span class="pfx-ico" style="--a:var(--warn)"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><div class="grow"><h3 data-i18n="ui.trade">Trade</h3><p data-i18n="ui.buy_or_sell_bstocks">Buy or sell bStocks directly in the pool</p></div></div>
+        <div class="sw-body">
+        <div class="swnet"><span>Select network</span><div class="swnet-icons" role="radiogroup" aria-label="Select network" data-i18n-aria-label="attr.select_network"></div></div>
+        <div class="bsc-top">
+          <div class="bsc-tabs" id="bscTabs"><button type="button" class="bsc-tab active" data-ptab="buy" data-i18n="ui.buy">Buy</button><button type="button" class="bsc-tab" data-ptab="sell" data-i18n="ui.sell">Sell</button></div>
+          <div class="bslip" id="bscSlipWrap">
+            <button type="button" class="bslip-btn" id="bscSlipBtn" aria-haspopup="true" aria-expanded="false" title="Max slippage" data-i18n-title="attr.max_slippage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+              <span id="bscSlipBadge">1%</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="bslip-panel" id="bscSlipPanel">
+              <div class="bslip-title" data-i18n="ui.max_slippage">Max slippage</div>
+              <div class="bslip-presets">
+                <button type="button" class="bslip-chip active" data-v="1">1%</button>
+                <button type="button" class="bslip-chip" data-v="5">5%</button>
+                <button type="button" class="bslip-chip" data-v="10">10%</button>
+              </div>
+              <div class="bslip-custom" id="bscSlipCustom"><label for="bscSlip">Custom</label><input id="bscSlip" value="1" inputmode="decimal" autocomplete="off" /><b>%</b></div>
+              <div class="bslip-hint" id="bscSlipHint" data-i18n="ui.the_router_rejects_minout_2">The router rejects minOut = 0; the minimum is calculated from the quote.</div>
+            </div>
+          </div>
+        </div>
+        <div class="swap-field">
+          <div class="swap-field-top"><label id="bscFromLabel" data-i18n="ui.you_pay">You pay</label><div class="trade-balance" id="bscFromBal">Balance: —</div></div>
+          <div class="swap-field-row">
+            <input placeholder="0" id="bscFromInput" inputmode="decimal" autocomplete="off" />
+            <button type="button" class="token-pill bsc-pill" id="bscPillFrom"><span class="token-pill-icon" id="bscIconFrom"></span><span class="token-pill-sym" id="bscSymFrom">—</span><svg class="token-pill-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><span id="bscSlotFrom" hidden><select class="bsc-sel" id="bscCcySel" aria-label="Currency" data-i18n-aria-label="attr.currency"><option value="BNB">BNB</option><option value="USDT">USDT</option></select></span>
+          </div>
+        </div>
+        <div class="swap-arrow-row"><button type="button" class="swap-arrow-btn" id="bscDirBtn" title="Switch direction" data-i18n-title="attr.switch_direction"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v12M17 15l4-4M17 15l-4-4"/><path d="M7 21V9M7 9 3 13M7 9l4 4"/></svg></button></div>
+        <div class="swap-field">
+          <div class="swap-field-top"><label id="bscToLabel" data-i18n="ui.you_receive">You receive</label><div class="trade-balance" id="bscToBal">Balance: —</div></div>
+          <div class="swap-field-row">
+            <input placeholder="0" id="bscToInput" readonly />
+            <button type="button" class="token-pill bsc-pill" id="bscPillTo"><span class="token-pill-icon" id="bscIconTo"></span><span class="token-pill-sym" id="bscSymTo">—</span><svg class="token-pill-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button><span id="bscSlotTo" hidden><select class="bsc-sel" id="bscTokSel" aria-label="Asset" data-i18n-aria-label="attr.asset"></select></span>
+          </div>
+        </div>
+        <div class="bsc-info"><span data-i18n="ui.minimum_received">Minimum received</span><b id="bscMin">—</b></div>
+        <button class="btn primary full" id="bscSubmit">Conectar carteira</button>
+        <div class="status" id="bscStatus"></div>
+        <div class="mock-overlay-note" id="bscNote" data-i18n="ui.real_on_chain_swap_2">Real on-chain swap via PancakeSwap V3 (BNB Chain).</div></div>
+      </div>
+    </div>
+
+    
+    <div class="swap-token-grid" id="swapTokenGrid" hidden></div>
+  </div>
+
+  
+  <div class="token-picker-overlay" id="bscPickOverlay">
+    <div class="token-picker" role="dialog" aria-modal="true" aria-labelledby="bscPickTitle">
+      <div class="token-picker-head"><span id="bscPickTitle" data-i18n="ui.select_token">Select token</span><button type="button" class="token-picker-close" id="bscPickClose" aria-label="Close" data-i18n-aria-label="attr.close">✕</button></div>
+      <div class="token-picker-search" id="bscPickSearchWrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="bscPickSearch" placeholder="Search name or symbol" autocomplete="off" / data-i18n-placeholder="attr.search_name_or_symbol">
+      </div>
+      <div class="token-picker-list" id="bscPickList"></div>
+    </div>
+  </div>
+
+  
+  <div class="token-picker-overlay" id="tokenPickerOverlay">
+    <div class="token-picker" id="tokenPicker" role="dialog" aria-modal="true">
+      <div class="token-picker-head">
+        <span data-i18n="ui.select_a_token">Select a token</span>
+        <button type="button" class="token-picker-close" id="tokenPickerClose">✕</button>
+      </div>
+      <div class="token-picker-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="tokenPickerSearch" placeholder="Search name or symbol" autocomplete="off" / data-i18n-placeholder="attr.search_name_or_symbol">
+      </div>
+      <div class="token-picker-list" id="tokenPickerList"></div>
+    </div>
+  </div>
+</section>
+
+    </div>
+
+    <footer class="foot">
+      <span>Onshare</span>
+      <span id="footNetwork">network not configured</span>
+    </footer>
+
+  </div>
+</div>
+
+<script src="js/core/lang.js"></script>
+<script src="js/app/nav-routes.js"></script>
+<script src="js/market/market-compare.js"></script>
+<script src="js/app/script.js"></script>
+<script src="js/swap/swap.js"></script>
+<script src="js/swap/swap-evm.js"></script>
+<script src="js/swap/swap-bnb.js"></script>
+<script src="js/swap/token-picker.js"></script>
+<script src="js/market/stock-static.js"></script>
+<script src="js/market/stock-assets.js"></script>
+<script src="js/market/stock-news.js"></script>
+<script src="js/market/bnb-pricing.js"></script>
+<script src="js/market/stock-mult.js"></script>
+<script src="js/market/market-premium.js"></script>
+<script src="js/routes/route-live.js"></script>
+<script src="js/routes/route-bridge.js"></script>
+<script src="js/app/carousel.js"></script>
+<script src="js/app/search.js"></script>
+<script src="js/tut.js"></script><!-- vídeo guiado: só ativa com ?demo=1 -->
+</body>
+</html>
