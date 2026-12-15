@@ -6,8 +6,8 @@ Compare **tokenized stocks and RWAs** side by side: price, **premium/discount vs
 
 | | |
 |---|---|
-| **Live app** | `[https://mediumblue-dog-387714.hostingersite.com/](https://mediumblue-dog-387714.hostingersite.com/)` |
-| **Demo video (≤ 3 min)** | `[https://youtu.be/0ckJB5H1kEE](https://youtu.be/0ckJB5H1kEE)` |
+| **Live app** | `https://mediumblue-dog-387714.hostingersite.com/` |
+| **Demo video (≤ 3 min)** | `https://youtu.be/0ckJB5H1kEE` |
 
 ![Market: premium vs. stock](docs/screenshot-1.png)
 ![Premium history at the NYSE close](docs/screenshot-2.png)
