@@ -152,7 +152,7 @@ The wallet signs a call to the **official router** (`js/swap/swap-evm.js`); no p
 - **Best price:** for the selected token and amount the app discovers the on-chain pools (V3 at every fee tier, V2 pairs, direct or through the WETH/USDC or WBNB/USDT bridge), quotes them all (V3 via QuoterV2, V2 from reserves) and executes the best output. The UI shows the chosen route and the alternatives.
 - **Safety:** exact-amount `approve` (never infinite), `amountOutMinimum` from the chosen slippage, 10-minute deadline, `eth_call` simulation before sending, block above 15% price impact, balance and gas checks.
 - **Robinhood Chain:** Uniswap V3 pools execute; V4 pools are quote-only.
-- **Example transactions:** `<TX_LINK_SOLANA>` · `<TX_LINK_EVM>`
+
 
 ## Premium history
 
@@ -207,7 +207,7 @@ These run offline (HTTP is simulated): they prove the logic, not that the live A
 
 ## Built during the hackathon
 
-This project was built entirely during the hackathon, from 1 Dec 2026 onwards (iterations v1 to v5 over about ten days). First commit: `<first commit link>`.
+This project was built entirely during the hackathon, from 1 Dec 2026 onwards (iterations v1 to v5 over about ten days).
 
 ## Project layout
 
